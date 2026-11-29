@@ -9,9 +9,14 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: bash
+
 jobs:
   test-macos:
-    runs-on: macos-latest
+    name: test-macos
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
@@ -42,7 +47,8 @@ jobs:
         run: |
           mise bootstrap --skip user
   test-static:
-    runs-on: ubuntu-latest
+    name: test-static
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
