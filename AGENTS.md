@@ -32,8 +32,15 @@ Use the commands defined by the current project configuration:
 
 - Use `mise` for tools, tasks, and bootstrap operations.
 - Use `hk` for repository checks and automatic fixes.
-- Use `chezmoi diff` to review deployment changes before applying them.
 
 Run the checks configured in `hk.pkl` after making changes. When behavior changes, update the closest relevant validation alongside it.
 
 Keep goss validation focused on behavior rather than simple file placement. For each `.chezmoiexternal` entry, check only one primary file to confirm deployment.
+
+### Applying chezmoi changes
+
+Use `chezmoi diff` to review deployment changes before applying them. Check what any affected `modify_` and `run_` scripts do.
+
+Get the user's permission before running `chezmoi apply` if restoring the previous source state and applying it again would leave any changes in place or fail to recover the previous destination state. The same rule applies to commands that invoke `chezmoi apply`, such as `mise bootstrap`.
+
+Examples that require permission include adding a destination file that would remain after reverting the source change, deleting an unmanaged file, and using a `modify_` script to add, change, or remove settings when those effects would persist after restoring the previous source state and reapplying.
