@@ -18,8 +18,3 @@ Library/*
 {{ if not (lookPath "herdr") -}}
 .chezmoiscripts/unix/00_herdr.sh
 {{ end -}}
-
-{{ if not (stat (joinPath .chezmoi.homeDir ".local/bin/hc")) -}}
-.chezmoiscripts/darwin/herdr_core_stop_at_logout.sh
-Library/LaunchAgents/local.herdr-core.stop-at-logout.plist
-{{ end -}}
