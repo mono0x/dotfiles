@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+# plist hash: {{ include "Library/private_LaunchAgents/local.herdr-core.stop-at-logout.plist.tmpl" | sha256sum }}
+label=local.herdr-core.stop-at-logout
+domain="gui/$(id -u)"
+
+# SIGKILL skips the job's SIGTERM trap, so reloading does not stop the core.
+launchctl kill KILL "$domain/$label" 2>/dev/null || true
+launchctl bootout "$domain/$label" 2>/dev/null || true
+launchctl bootstrap "$domain" "$HOME/Library/LaunchAgents/$label.plist"
