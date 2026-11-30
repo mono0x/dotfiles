@@ -7,4 +7,5 @@
 .claude/skills/herdr
 .claude/skills/impl
 .claude/skills/impl-finish
+.config/jj/config.toml
 .zprofile
