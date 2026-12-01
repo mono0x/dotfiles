@@ -22,6 +22,7 @@ sed '/^#:schema https:\/\/developers.openai.com\/codex\/config-schema.json$/d' |
       | .features.network_proxy.enabled = true
       | .features.network_proxy.unix_sockets[$ghtkn_socket] = "allow"
       | .features.network_proxy.domains = {
+          "*.githubusercontent.com": "allow",
           "api.github.com": "allow",
           "golang.flatt.tech": "allow",
           "npm.flatt.tech": "allow",

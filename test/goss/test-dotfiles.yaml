@@ -30,6 +30,7 @@ file:
       - "network_access = true"
       - "hooks = true"
       - "[features.network_proxy]"
+      - '"*.githubusercontent.com" = "allow"'
       - '"api.github.com" = "allow"'
       - '"golang.flatt.tech" = "allow"'
       - '"npm.flatt.tech" = "allow"'
