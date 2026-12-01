@@ -117,6 +117,9 @@
       ]
     },
     "network": {
+      "allowUnixSockets": [
+        {{ printf "%s/.cache/ghtkn/agent.sock" .chezmoi.homeDir | toJson }}
+      ],
       "allowMachLookup": [
         "com.apple.trustd.agent"
       ],

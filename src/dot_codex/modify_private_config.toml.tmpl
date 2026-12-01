@@ -11,6 +11,7 @@ sed '/^#:schema https:\/\/developers.openai.com\/codex\/config-schema.json$/d' |
     --arg gradle "$HOME/.gradle" \
     --arg mise_data "$HOME/.local/share/mise" \
     --arg dprint "$HOME/Library/Caches/dprint" \
+    --arg ghtkn_socket "$HOME/.cache/ghtkn/agent.sock" \
     '
       .approvals_reviewer = "auto_review"
       | .model_reasoning_effort = "medium"
@@ -19,6 +20,7 @@ sed '/^#:schema https:\/\/developers.openai.com\/codex\/config-schema.json$/d' |
       | .sandbox_workspace_write.writable_roots = [$mise_cache, $mise_library_cache, $uv, $gradle, $mise_data, $dprint]
       | .features.hooks = true
       | .features.network_proxy.enabled = true
+      | .features.network_proxy.unix_sockets[$ghtkn_socket] = "allow"
       | .features.network_proxy.domains = {
           "api.github.com": "allow",
           "golang.flatt.tech": "allow",

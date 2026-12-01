@@ -42,6 +42,12 @@ command:
   tomlq -e '.sandbox_workspace_write.writable_roots | index(env.HOME + "/.cache/mise") != null' ~/.codex/config.toml:
     exit-status: 0
 
+  tomlq -e '.features.network_proxy.unix_sockets[env.HOME + "/.cache/ghtkn/agent.sock"] == "allow"' ~/.codex/config.toml:
+    exit-status: 0
+
+  jq -e '.sandbox.network.allowUnixSockets | index(env.HOME + "/.cache/ghtkn/agent.sock") != null' ~/.claude/settings.json:
+    exit-status: 0
+
   # Non-interactive login environments such as hc core get PATH from .zprofile only.
   env -i HOME="$HOME" USER="$USER" /bin/zsh -lc 'command -v gh':
     exit-status: 0
