@@ -128,7 +128,8 @@
         "api.github.com",
         "golang.flatt.tech",
         "npm.flatt.tech",
-        "registry.npmjs.org"
+        "registry.npmjs.org"{{ range (get . "github_enterprise_hosts" | default list) }},
+        {{ . | toJson }}{{ end }}
       ]
     },
     {{/* Keep the command list in CLAUDE.md.tmpl in sync. */ -}}

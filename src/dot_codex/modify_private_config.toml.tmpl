@@ -12,6 +12,7 @@ sed '/^#:schema https:\/\/developers.openai.com\/codex\/config-schema.json$/d' |
     --arg mise_data "$HOME/.local/share/mise" \
     --arg dprint "$HOME/Library/Caches/dprint" \
     --arg ghtkn_socket "$HOME/.cache/ghtkn/agent.sock" \
+    --argjson ghe_hosts '{{ get . "github_enterprise_hosts" | default list | toJson }}' \
     '
       .approvals_reviewer = "auto_review"
       | .model_reasoning_effort = "medium"
@@ -21,13 +22,15 @@ sed '/^#:schema https:\/\/developers.openai.com\/codex\/config-schema.json$/d' |
       | .features.hooks = true
       | .features.network_proxy.enabled = true
       | .features.network_proxy.unix_sockets[$ghtkn_socket] = "allow"
-      | .features.network_proxy.domains = {
-          "*.githubusercontent.com": "allow",
-          "api.github.com": "allow",
-          "golang.flatt.tech": "allow",
-          "npm.flatt.tech": "allow",
-          "registry.npmjs.org": "allow"
-        }
+      | .features.network_proxy.domains = (
+          {
+            "*.githubusercontent.com": "allow",
+            "api.github.com": "allow",
+            "golang.flatt.tech": "allow",
+            "npm.flatt.tech": "allow",
+            "registry.npmjs.org": "allow"
+          } + ($ghe_hosts | map({(.): "allow"}) | add // {})
+        )
       | .agents.enabled = true
       | .agents.default_subagent_model = "gpt-6-luna"
       | .agents.default_subagent_reasoning_effort = "max"
