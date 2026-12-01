@@ -1,6 +1,6 @@
-amends "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Config.pkl"
+amends "hk:/Config.pkl"
 
-import "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Builtins.pkl"
+import "hk:/Builtins.pkl"
 
 exclude = List("sync/**", "mise")
 
@@ -38,7 +38,9 @@ steps {
     check_diff = "hk util sarif-diff -- jactionlint --format sarif {{ files }}"
     fix = "jactionlint --fix {{ files }}"
   }
-  ["pkl"] = Builtins.pkl
+  ["pkl"] = (Builtins.pkl) {
+    check = "pkl eval --external-module-reader 'hk=mise exec -- hk read' {{ files }} >/dev/null"
+  }
   ["pkl-format"] = Builtins.pkl_format
   ["secretlint"] {
     glob = "**/*"
