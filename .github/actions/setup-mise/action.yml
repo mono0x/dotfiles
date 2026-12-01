@@ -5,4 +5,4 @@ runs:
   steps:
     - uses: jdx/mise-action@v5.2.3
       with:
-        version: 2026.10.19
+        version: 2026.11.14
