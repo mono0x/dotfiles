@@ -1,3 +1,5 @@
 /Brewfile.lock.json
 /sync/karabiner/assets
 /sync/karabiner/automatic_backups
+/src/dot_config/herdr-app/mods/*/gpui-kit.d.ts
+/src/dot_config/herdr-app/mods/*/jsconfig.json

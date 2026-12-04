@@ -18,3 +18,7 @@ Library/*
 {{ if not (lookPath "herdr") -}}
 .chezmoiscripts/unix/00_herdr.sh
 {{ end -}}
+
+# Written by `herdr-app check` when it runs on a mod in the source directory.
+.config/herdr-app/mods/*/gpui-kit.d.ts
+.config/herdr-app/mods/*/jsconfig.json
