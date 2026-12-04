@@ -1,6 +1,6 @@
 // The session an agent is on, from the title it gives its terminal. Kept
-// beside each mod that uses it (session-titles-agents, session-titles-pane), so
-// each folder stands alone; the copies are the same.
+// beside each mod that uses it (my-agents, my-pane), so each
+// folder stands alone; the copies are the same.
 //
 // Each harness titles its terminal its own way (Pi, Claude Code and Codex
 // checked running; OpenCode and Gemini CLI from their source):
@@ -74,15 +74,4 @@ export function session(t) {
   const lower = live.toLowerCase();
   if ([t.program?.name, t.program?.key, t.app, "claude code"].some((s) => s && String(s).toLowerCase() === lower)) return "";
   return live;
-}
-
-// A folder for a header: the home folder as "~". On Windows the drive and
-// letters may differ in case and "\" and "/" both separate.
-export function shortFolder(cwd, home, windows = false) {
-  if (!cwd) return "";
-  if (!home) return cwd;
-  const same = windows ? (a, b) => a.replace(/\//g, "\\").toLowerCase() === b.replace(/\//g, "\\").toLowerCase() : (a, b) => a === b;
-  if (same(cwd, home)) return "~";
-  const head = cwd.slice(0, home.length), next = cwd[home.length] ?? "";
-  return same(head, home) && (next === "/" || (windows && next === "\\")) ? "~" + cwd.slice(home.length) : cwd;
 }

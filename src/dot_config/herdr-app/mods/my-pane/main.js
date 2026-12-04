@@ -1,24 +1,43 @@
-// Modified from Herdr 0.1.11's shipped "pane" mod (Apache-2.0, github.com/herdrdev/herdr-app):
-// the header shows the agent's session after its name, and shortens Windows homes to "~".
+// Modified from Herdr 0.1.20's shipped "pane" mod:
+// the header shows the agent's session (see session.js) after its name.
 //
 // A pane's header, for layouts that frame their panes:
-//   { "tab": "active", "pane": { "header": { "content": { "mod": "session-titles-pane" } } } }
+//   { "tab": "active", "pane": { "header": { "content": { "mod": "my-pane" } } } }
 // Shows the program's icon (the app's program table), the agent's name or
 // the terminal's title, the folder, and the agent's status; buttons split, zoom and close
 // this pane. Props from the app: { pane, terminal }. Click: focus the pane.
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, window } from "herdr";
-import { session, shortFolder } from "./session.js";
+import { panes, props, run, theme, home, layout } from "herdr";
+import { session } from "./session.js";
+
+// Match the first visible tab frame, including the active child of a stack.
+function paneFrame(node) {
+  if (!node || node.hidden) return null;
+  if (node.content?.tab && node.content.pane) return node.content.pane;
+  let children = node.children ?? [];
+  if (node.type === "stack") {
+    const visible = children.filter(child => !child.hidden);
+    children = [visible.find(child => child.id === node.active) ?? visible[0]];
+  }
+  for (const child of children) {
+    const frame = paneFrame(child);
+    if (frame) return frame;
+  }
+  return null;
+}
 
 function icon(p, size, color) {
   if (!p?.icon) return null;
   return p.tint ? svg(p.icon).size(size).flex_none().text_color(color) : image(p.icon).w(size).h(size).flex_none();
 }
 
-// The home folder as "~", on Windows too (see shortFolder).
-const folder = (cwd) => shortFolder(cwd, home(), window()?.platform === "windows");
+function folder(cwd) {
+  if (!cwd) return "";
+  const h = home();
+  return cwd === h ? "~" : cwd.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;
+}
 
 export default class Pane extends View {
   init() { this.hovered = false; }
@@ -38,19 +57,20 @@ export default class Pane extends View {
         cx.stop_propagation();
         run(command, args);
       })
-      .child(svg(`mods/session-titles-pane/${icon}.svg`).size(14));
+      .child(svg(`mods/my-pane/${icon}.svg`).size(14));
   }
 
   render(cx) {
     const t = theme();
     const p = this.me();
     if (!p) return div();
-    const name = ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
+    const name = p.name || ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
     const pic = icon(p.program, 14, t.dim);
     const st = p.status;
     // The agent's session after its name: "Pi · fix login".
     const s = p.program?.agent || p.app ? session(p) : "";
     const pane = p.pane;
+    const bottom = paneFrame(layout())?.header?.position === "bottom";
     return h_flex()
       .id(`pane-head-${pane}`)
       .size_full()
@@ -58,7 +78,8 @@ export default class Pane extends View {
       .gap(8)
       .items_center()
       .bg(t.background)
-      .border_b(1)
+      .when(bottom, el => el.border_t(1))
+      .when(!bottom, el => el.border_b(1))
       .border_color(t.border)
       .text_size(12)
       .on_hover((hovered, cx) => { this.hovered = hovered; cx.notify(); })

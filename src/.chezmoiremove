@@ -7,5 +7,8 @@
 .claude/skills/herdr
 .claude/skills/impl
 .claude/skills/impl-finish
+.config/herdr-app/mods/session-titles-agents
+.config/herdr-app/mods/session-titles-pane
+.config/herdr-app/mods/spaces-two-line
 .config/jj/config.toml
 .zprofile

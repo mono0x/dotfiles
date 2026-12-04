@@ -1,4 +1,4 @@
-// Modified from Herdr 0.1.20's shipped "spaces" mod (Apache-2.0, github.com/herdrdev/herdr-app):
+// Modified from Herdr 0.1.20's shipped "spaces" mod:
 // the repo and branch go on a second line below the space's name.
 //
 // Workspace spaces: stable colored avatars, worktrees under their checkout,
