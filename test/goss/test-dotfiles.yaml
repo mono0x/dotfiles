@@ -40,6 +40,11 @@ command:
   test -x "$(git config --path --get gpg.ssh.program)":
     exit-status: 0
 
+  ssh -G example.com:
+    exit-status: 0
+    stdout:
+      - "kexalgorithms mlkem768x25519-sha256,"
+
   tomlq -e '.tui | has("terminal_title") | not' ~/.codex/config.toml:
     exit-status: 0
 
