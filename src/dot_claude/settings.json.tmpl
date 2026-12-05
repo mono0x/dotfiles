@@ -59,16 +59,6 @@
     ],
     "SessionStart": [
       {
-        "matcher": "^(startup|resume|clear|compact|fork)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": {{ printf "bash '%s/.claude/hooks/herdr-agent-state.sh' session" .chezmoi.homeDir | toJson }},
-            "timeout": 10
-          }
-        ]
-      },
-      {
         "hooks": [
           {
             "type": "command",
@@ -139,7 +129,6 @@
       "ctx7:*",
       "git:*",
       "hc:*",
-      "herdr:*",
       "hk:*",
       "pnpm:*",
       "rtk git:*",

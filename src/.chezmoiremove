@@ -4,9 +4,12 @@
 .agents/skills/herdr
 .agents/skills/impl
 .agents/skills/impl-finish
+.claude/hooks/herdr-agent-state.sh
 .claude/skills/herdr
 .claude/skills/impl
 .claude/skills/impl-finish
+.codex/herdr-agent-state.sh
+.config/herdr/config.toml
 .config/herdr-app/mods/session-titles-agents
 .config/herdr-app/mods/session-titles-pane
 .config/herdr-app/mods/spaces-two-line

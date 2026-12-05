@@ -3,12 +3,14 @@ set -euo pipefail
 
 # TODO: After allowing time for all machines to migrate, remove the legacy
 # arguments and the SessionStart cleanup below.
+escaped_quote="'\"'\"'"
+herdr_hook_path="${HOME//\'/$escaped_quote}/.codex/herdr-agent-state.sh"
 # shellcheck disable=SC2016
 jq --slurp --sort-keys --join-output \
+  --arg herdr "bash '$herdr_hook_path' session" \
   --arg legacy_herdr 'bash "$HOME/.codex/herdr-agent-state.sh" session' \
   --arg legacy_local_instructions 'bash "$HOME/.agents/hooks/local-instructions.sh" "$HOME/.codex/AGENTS.local.md" AGENTS.local.md' \
   --arg local_instructions 'bash "$HOME/.agents/hooks/local-instructions.sh" codex' '
-# Keep existing entries in place because herdr also appends its own hook.
 def hook($event; $matcher; $command):
   if any(.hooks[$event][]?.hooks[]?; .command == $command) then .
   else .hooks[$event] += [{hooks: [{type: "command", command: $command}]} + $matcher]
@@ -16,7 +18,7 @@ def hook($event; $matcher; $command):
   (.[0] // {})
   | if .hooks.SessionStart then
       .hooks.SessionStart |= [
-        .[] | .hooks |= map(select(.command != $legacy_herdr and .command != $legacy_local_instructions))
+        .[] | .hooks |= map(select(.command != $herdr and .command != $legacy_herdr and .command != $legacy_local_instructions))
         | select(.hooks | length > 0)
       ]
     else . end
