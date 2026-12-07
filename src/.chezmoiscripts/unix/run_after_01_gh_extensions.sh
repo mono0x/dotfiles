@@ -26,4 +26,4 @@ install_extension() (
 )
 
 install_extension github/gh-actions-lock v0.4.1
-install_extension babarot/gh-infra v0.21.0
+install_extension babarot/gh-infra v0.22.0
