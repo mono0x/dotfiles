@@ -10,10 +10,11 @@ jq --slurp --sort-keys --join-output \
   --arg herdr "bash '$herdr_hook_path' session" \
   --arg legacy_herdr 'bash "$HOME/.codex/herdr-agent-state.sh" session' \
   --arg legacy_local_instructions 'bash "$HOME/.agents/hooks/local-instructions.sh" "$HOME/.codex/AGENTS.local.md" AGENTS.local.md' \
-  --arg local_instructions 'bash "$HOME/.agents/hooks/local-instructions.sh" codex' '
-def hook($event; $matcher; $command):
-  if any(.hooks[$event][]?.hooks[]?; .command == $command) then .
-  else .hooks[$event] += [{hooks: [{type: "command", command: $command}]} + $matcher]
+  --arg local_instructions 'bash "$HOME/.agents/hooks/local-instructions.sh" codex' \
+  --arg hk_stop 'mise exec -- hk agent stop-hook --target codex --timeout 570' '
+def hook($event; $matcher; $hook):
+  if any(.hooks[$event][]?.hooks[]?; .command == $hook.command) then .
+  else .hooks[$event] += [{hooks: [{type: "command"} + $hook]} + $matcher]
   end;
   (.[0] // {})
   | if .hooks.SessionStart then
@@ -22,6 +23,14 @@ def hook($event; $matcher; $command):
         | select(.hooks | length > 0)
       ]
     else . end
-  | hook("PreToolUse"; {matcher: "Bash"}; "rtk hook codex")
-  | hook("SessionStart"; {}; $local_instructions)
+  # Drop hk stop hooks whose options differ, so changing them replaces the old entry.
+  | if .hooks.Stop then
+      .hooks.Stop |= [
+        .[] | .hooks |= map(select((.command | contains("hk agent stop-hook") | not) or .command == $hk_stop))
+        | select(.hooks | length > 0)
+      ]
+    else . end
+  | hook("PreToolUse"; {matcher: "Bash"}; {command: "rtk hook codex"})
+  | hook("SessionStart"; {}; {command: $local_instructions})
+  | hook("Stop"; {}; {command: $hk_stop, timeout: 600})
 '

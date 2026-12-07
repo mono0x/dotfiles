@@ -18,32 +18,59 @@ steps {
   }
   ["bash"] {
     glob = List("**/*.sh")
-    check = "bash -n {{ files }}"
+    check = new CommandSpec {
+      command = "bash -n {{ files }}"
+      effect = "read"
+    }
   }
   ["zsh"] {
     glob = List("**/*.zsh", "src/dot_zshenv", "src/dot_config/zsh/dot_zprofile")
-    check = "zsh -n {{ files }}"
+    check = new CommandSpec {
+      command = "zsh -n {{ files }}"
+      effect = "read"
+    }
   }
   ["zshellcheck"] {
     glob = List("**/*.zsh", "src/dot_zshenv", "src/dot_config/zsh/dot_zprofile")
-    check = "zshellcheck -no-banner {{ files }}"
-    fix = "zshellcheck -no-banner -fix {{ files }}"
+    check = new CommandSpec {
+      command = "zshellcheck -no-banner {{ files }}"
+      effect = "read"
+    }
+    fix = new CommandSpec {
+      command = "zshellcheck -no-banner -fix {{ files }}"
+      effect = "write"
+    }
     batch = true
   }
   ["jactionlint"] {
     glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml", "**/action.{yaml,yml}")
     batch = true
     diagnostic_format = "sarif"
-    check = "jactionlint --format sarif {{ files }}"
-    check_diff = "hk util sarif-diff -- jactionlint --format sarif {{ files }}"
-    fix = "jactionlint --fix {{ files }}"
+    check = new CommandSpec {
+      command = "jactionlint --format sarif {{ files }}"
+      effect = "read"
+    }
+    check_diff = new CommandSpec {
+      command = "hk util sarif-diff -- jactionlint --format sarif {{ files }}"
+      effect = "read"
+    }
+    fix = new CommandSpec {
+      command = "jactionlint --fix {{ files }}"
+      effect = "write"
+    }
   }
   ["pkl"] = (Builtins.pkl) {
-    check = "pkl eval --external-module-reader 'hk=mise exec -- hk read' {{ files }} >/dev/null"
+    check = new CommandSpec {
+      command = "pkl eval --external-module-reader 'hk=mise exec -- hk read' {{ files }} >/dev/null"
+      effect = "read"
+    }
   }
   ["pkl-format"] = Builtins.pkl_format
   ["secretlint"] {
     glob = "**/*"
-    check = "mise exec -- secretlint --no-glob {{ files }}"
+    check = new CommandSpec {
+      command = "mise exec -- secretlint --no-glob {{ files }}"
+      effect = "read"
+    }
   }
 }
