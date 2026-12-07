@@ -40,6 +40,9 @@ CLAUDE.local.md
 # mise
 mise.local.toml
 
+# Playwright MCP
+.playwright-mcp/
+
 # Visual Studio Code
 *.code-workspace
 
