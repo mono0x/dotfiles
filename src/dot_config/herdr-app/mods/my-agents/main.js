@@ -418,11 +418,12 @@ export default class Agents extends View {
           // Wraps onto a second line at most. The API has no line clamp, so a
           // longer title is cut at the height of two lines, without an ellipsis.
           .when(Boolean(s), el => el.child(div().w_full().min_w(0).max_h(34).overflow_hidden().text_size(12.5).line_height(1.35).text_color(t.dim).child(s)))
-          // One line each, the whole text in the tooltip. A bar on the left
-          // sets them apart from the session above, which is also gray.
+          // The situation takes one line, the ask two, which names options
+          // by what they do; the whole text is in the tooltip. A bar on the
+          // left sets them apart from the session above, which is also gray.
           .when(Boolean(situation || ask), el => el.child(v_flex().w_full().min_w(0).mt(2).gap(2).pl(7).border_l(2).border_color(t.input).items_start()
             .when(Boolean(situation), el => el.child(div().id(`situation-${a.address}`).max_w_full().truncate().text_size(12).text_color(t.muted).tooltip(situation).child(situation)))
-            .when(Boolean(ask), el => el.child(div().id(`ask-${a.address}`).max_w_full().truncate().px(6).py(1).rounded(5).bg(tone + "1f").text_size(12).text_color(tone).tooltip(ask).child(ask))))));
+            .when(Boolean(ask), el => el.child(div().id(`ask-${a.address}`).max_w_full().max_h(35).overflow_hidden().px(6).py(1).rounded(5).bg(tone + "1f").text_size(12).line_height(1.35).text_color(tone).tooltip(ask).child(ask))))));
     };
 
     // Groups in list order: spaces (grouped) or priority sections. Agents of a
