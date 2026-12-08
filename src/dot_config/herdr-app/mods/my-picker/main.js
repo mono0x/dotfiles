@@ -101,7 +101,9 @@ export default class MyPicker extends View {
   }
 
   // What a tab is doing: its agents' sessions, else its pane's title (the pure
-  // prompt titles a shell with the command it runs), else what the pane runs.
+  // prompt titles a shell with the command it runs), else the program its pane
+  // runs. Who is doing it goes at the end of the row: its agents, or the
+  // program when the title took its place.
   tabDetail(tab, tabAgents, tabPanes) {
     if (tabAgents.length) {
       return {
@@ -111,7 +113,9 @@ export default class MyPicker extends View {
       };
     }
     const lead = tabPanes.find((pane) => pane.focused) ?? tabPanes[0];
-    return { program: lead?.program, text: (lead && session(lead)) || lead?.program?.name || "", who: "" };
+    const title = lead ? session(lead) : "";
+    const name = lead?.program?.name ?? "";
+    return { program: lead?.program, text: title || name, who: title ? name : "" };
   }
 
   rows() {
