@@ -66,7 +66,7 @@ const kidStatus = (k, listed) => {
 };
 // What a stopped agent says, under its session: where it is and what it asks
 // of you. The agent's hook (~/.agents/hooks/herdr-labels.sh) labels its
-// terminal with a summary of its last message a second or two after a turn
+// terminal with a summary of its last message a few seconds after a turn
 // ends; a blocked agent's question or permission comes
 // from its status report. Hidden while it works, so a label a failed hook
 // leaves behind doesn't show.

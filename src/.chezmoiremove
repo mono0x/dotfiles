@@ -15,3 +15,4 @@
 .config/herdr-app/mods/spaces-two-line
 .config/jj/config.toml
 .zprofile
+.agents/hooks/herdr-labels.env
