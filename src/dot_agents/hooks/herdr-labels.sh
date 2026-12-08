@@ -10,6 +10,9 @@
 # Usage: herdr-labels.sh (event JSON on stdin)
 set -uo pipefail
 
+# shellcheck source=/dev/null
+source "${BASH_SOURCE[0]%/*}/herdr-labels.env" || exit 0
+
 [[ -n ${HC_TERMINAL_ID:-} ]] || exit 0
 terminal=$HC_TERMINAL_ID
 
@@ -35,15 +38,32 @@ SCHEMA='{"title":"Summary","type":"object","additionalProperties":false,"require
 "situation":{"type":"string","description":"Where the work stands, in at most 15 Japanese characters or 5 English words. Not a quote."},
 "ask":{"type":"string","description":"What the agent needs the user to do or decide, in at most 15 Japanese characters or 5 English words. Empty if nothing."}}}'
 
-# Summarizes with Apple's on-device model (macOS Foundation Models CLI) and
-# writes the labels, unless the agent is working on another turn by then.
+# Writes the summary of the message on stdin to $dir/out.json. fm runs Apple's
+# on-device model (macOS Foundation Models CLI); codex sends the message to
+# the Codex model provider, for a machine without fm.
+respond() {
+  case $HERDR_SUMMARIZER in
+  codex)
+    # Stdin is appended to the prompt. The run's own hooks start this
+    # script, which exits because codex isn't the terminal's foreground.
+    codex exec -m gpt-6-luna -c model_reasoning_effort='"low"' --ephemeral --skip-git-repo-check -s read-only -C "$dir" \
+      --output-schema "$dir/schema.json" -o "$dir/out.json" "$INSTRUCTIONS" >/dev/null
+    ;;
+  *)
+    fm respond --model system --no-stream --greedy -i "$INSTRUCTIONS" --schema "$dir/schema.json" >"$dir/out.json"
+    ;;
+  esac
+}
+
+# Summarizes the message and writes the labels, unless the agent is working on
+# another turn by then.
 # Runs in a subshell: dir stays global so the EXIT trap still sees it.
 summarize() {
   dir=$(mktemp -d) || return
   trap 'rm -rf "$dir"' EXIT
   # fm can't open a process substitution, so the schema goes in a file.
   printf '%s' "$SCHEMA" >"$dir/schema.json"
-  printf '%s' "$message" | fm respond --model system --no-stream --greedy -i "$INSTRUCTIONS" --schema "$dir/schema.json" >"$dir/out.json" || return
+  printf '%s' "$message" | respond || return
   # The turn count can't tell: it advances when the agent reports this turn
   # done, after the Stop hooks.
   [[ $(hc get "$terminal" | jq -r '.status.state // empty') != working ]] || return
