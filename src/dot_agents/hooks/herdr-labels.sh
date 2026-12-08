@@ -43,7 +43,7 @@ summarize() {
   trap 'rm -rf "$dir"' EXIT
   # fm can't open a process substitution, so the schema goes in a file.
   printf '%s' "$SCHEMA" >"$dir/schema.json"
-  printf '%s' "$message" | fm respond --no-stream --greedy -i "$INSTRUCTIONS" --schema "$dir/schema.json" >"$dir/out.json" || return
+  printf '%s' "$message" | fm respond --model system --no-stream --greedy -i "$INSTRUCTIONS" --schema "$dir/schema.json" >"$dir/out.json" || return
   # The turn count can't tell: it advances when the agent reports this turn
   # done, after the Stop hooks.
   [[ $(hc get "$terminal" | jq -r '.status.state // empty') != working ]] || return
