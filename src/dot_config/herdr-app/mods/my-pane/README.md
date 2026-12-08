@@ -7,4 +7,4 @@ A clone of the `pane` mod shipped with Herdr 0.1.20, with the changes below. Whe
 - The header shows the agent's session after its name, as in "Claude Code · fix login". `session.js` reads the session from the title the agent gives its terminal.
 - The button icons load from this mod's folder instead of the shipped `pane`.
 
-The same `session.js` is in `my-agents`; keep the copies identical.
+The same `session.js` is in `my-agents` and `my-picker`; keep the copies identical.

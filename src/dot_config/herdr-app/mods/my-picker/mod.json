@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "Go to",
+  "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 640 },
+  "palette": [
+    {
+      "title": "Go to tab, space or repository",
+      "command": "mod.open",
+      "args": { "name": "my-picker" },
+      "words": "ghq repo-list git repo project space tab agent picker"
+    }
+  ]
+}

@@ -10,4 +10,4 @@ A clone of the `agents` mod shipped with Herdr 0.1.20, with the changes below. W
 - The status marks, pin button and elapsed time stay on the first line, so the session gets the row's full width.
 - The sort menu opens this mod instead of the shipped `agents`.
 
-The same `session.js` is in `my-pane`; keep the copies identical.
+The same `session.js` is in `my-pane` and `my-picker`; keep the copies identical.
