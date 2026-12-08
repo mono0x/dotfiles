@@ -100,7 +100,8 @@ export default class MyPicker extends View {
     return null;
   }
 
-  // What a tab is doing: its agents' sessions, else what its first pane runs.
+  // What a tab is doing: its agents' sessions, else its pane's title (the pure
+  // prompt titles a shell with the command it runs), else what the pane runs.
   tabDetail(tab, tabAgents, tabPanes) {
     if (tabAgents.length) {
       return {
@@ -110,7 +111,7 @@ export default class MyPicker extends View {
       };
     }
     const lead = tabPanes.find((pane) => pane.focused) ?? tabPanes[0];
-    return { program: lead?.program, text: lead?.program?.name ?? "", who: "" };
+    return { program: lead?.program, text: (lead && session(lead)) || lead?.program?.name || "", who: "" };
   }
 
   rows() {
