@@ -1,5 +1,6 @@
 // Modified from Herdr 0.1.20's shipped "agents" mod:
-// each row names the agent's session (see session.js) on a second line.
+// each row names the agent's session (see session.js) on a second line and,
+// while the agent is stopped, what it last said (see said()).
 //
 // Agents in grouped or priority views; parents take their most urgent sub-agent's place.
 
@@ -63,6 +64,23 @@ const kidStatus = (k, listed) => {
   const s = k.status;
   return s === "error" ? "blocked" : s === "done" ? "idle" : s;
 };
+// What a stopped agent says, under its session: where it is and what it asks
+// of you. The agent's hook (~/.agents/hooks/herdr-labels.sh) labels its
+// terminal with a summary of its last message a second or two after a turn
+// ends; a blocked agent's question or permission comes
+// from its status report. Hidden while it works, so a label a failed hook
+// leaves behind doesn't show.
+const STOPPED = new Set(["idle", "done", "blocked"]);
+function said(a, term) {
+  if (!STOPPED.has(a.status)) return {};
+  const labels = term?.labels ?? {};
+  const situation = labels["agent.situation"] || null;
+  if (a.status !== "blocked") return { situation, ask: labels["agent.ask"] || null };
+  // Claude Code reports a question as "answer: <question> (<options>)".
+  const msg = typeof term?.report?.msg === "string" ? term.report.msg.replace(/^answer: /, "").trim() : "";
+  return { situation, ask: msg || null };
+}
+
 const SORTS = [
   { id: "priority", label: "Priority", icon: "clock" },
   { id: "grouped", label: "Grouped by space", icon: "layers" },
@@ -292,6 +310,8 @@ export default class Agents extends View {
     const leads = leadPanes(panes());
     const tabs = new Map(spaces().flatMap(s => s.tabs).map(tab => [tab.id, tab]));
     const sessions = new Map(list.map(a => [a.address, session(a)]));
+    const byAddress = new Map(all.map(term => [term.address, term]));
+    const says = new Map(list.map(a => [a.address, said(a, byAddress.get(a.address))]));
     // A row with a session shows it on a second line, so the first names the tab
     // alone: the shipped detail would read the agent's title, which for Claude
     // Code is the session again.
@@ -355,11 +375,15 @@ export default class Agents extends View {
       const full = byPriority || isPinned;
       const name = full ? a.space_name || label(a) : more ?? (/^\d+$/.test(label(a)) ? a.program?.name || label(a) : label(a));
       const s = sessions.get(a.address);
+      const { situation, ask } = says.get(a.address);
+      const lines = Boolean(s || situation || ask);
+      // The ask stands out as a tinted chip: red when blocked, the done color otherwise.
+      const tone = a.status === "blocked" ? t.blocked : t.done;
       return h_flex()
         .id(`ag-${a.address}`)
         .px(8)
-        .when(!s, (el) => el.h(30))
-        .when(Boolean(s), (el) => el.py(6))
+        .when(!lines, (el) => el.h(30))
+        .when(lines, (el) => el.py(6))
         .flex_none()
         .rounded(8)
         .items_center()
@@ -393,7 +417,12 @@ export default class Agents extends View {
             .child(this.status(t, a, byPriority && !isPinned)))
           // Wraps onto a second line at most. The API has no line clamp, so a
           // longer title is cut at the height of two lines, without an ellipsis.
-          .when(Boolean(s), el => el.child(div().w_full().min_w(0).max_h(34).overflow_hidden().text_size(12.5).line_height(1.35).text_color(t.dim).child(s))));
+          .when(Boolean(s), el => el.child(div().w_full().min_w(0).max_h(34).overflow_hidden().text_size(12.5).line_height(1.35).text_color(t.dim).child(s)))
+          // One line each, the whole text in the tooltip. A bar on the left
+          // sets them apart from the session above, which is also gray.
+          .when(Boolean(situation || ask), el => el.child(v_flex().w_full().min_w(0).mt(2).gap(2).pl(7).border_l(2).border_color(t.input).items_start()
+            .when(Boolean(situation), el => el.child(div().id(`situation-${a.address}`).max_w_full().truncate().text_size(12).text_color(t.muted).tooltip(situation).child(situation)))
+            .when(Boolean(ask), el => el.child(div().id(`ask-${a.address}`).max_w_full().truncate().px(6).py(1).rounded(5).bg(tone + "1f").text_size(12).text_color(tone).tooltip(ask).child(ask))))));
     };
 
     // Groups in list order: spaces (grouped) or priority sections. Agents of a

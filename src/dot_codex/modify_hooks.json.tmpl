@@ -11,6 +11,7 @@ jq --slurp --sort-keys --join-output \
   --arg legacy_herdr 'bash "$HOME/.codex/herdr-agent-state.sh" session' \
   --arg legacy_local_instructions 'bash "$HOME/.agents/hooks/local-instructions.sh" "$HOME/.codex/AGENTS.local.md" AGENTS.local.md' \
   --arg local_instructions 'bash "$HOME/.agents/hooks/local-instructions.sh" codex' \
+  --arg herdr_labels 'bash "$HOME/.agents/hooks/herdr-labels.sh"' \
   --arg hk_stop 'mise exec -- hk agent stop-hook --target codex --timeout 570' '
 def hook($event; $matcher; $hook):
   if any(.hooks[$event][]?.hooks[]?; .command == $hook.command) then .
@@ -30,7 +31,17 @@ def hook($event; $matcher; $hook):
         | select(.hooks | length > 0)
       ]
     else . end
+  # Codex caps SessionEnd hooks at 3 seconds and warns about longer ones: replace those.
+  | if .hooks.SessionEnd then
+      .hooks.SessionEnd |= [
+        .[] | .hooks |= map(select(.command != $herdr_labels or .timeout == 3))
+        | select(.hooks | length > 0)
+      ]
+    else . end
   | hook("PreToolUse"; {matcher: "Bash"}; {command: "rtk hook codex"})
   | hook("SessionStart"; {}; {command: $local_instructions})
   | hook("Stop"; {}; {command: $hk_stop, timeout: 600})
+  | hook("UserPromptSubmit"; {}; {command: $herdr_labels, timeout: 10})
+  | hook("Stop"; {}; {command: $herdr_labels, timeout: 10})
+  | hook("SessionEnd"; {}; {command: $herdr_labels, timeout: 3})
 '

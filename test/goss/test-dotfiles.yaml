@@ -84,3 +84,7 @@ command:
 
   jq -es 'all(.[]; all(.hooks.SessionStart[]?.hooks[]?.command | strings; contains("herdr-agent-state.sh") | not))' ~/.claude/settings.json ~/.codex/hooks.json:
     exit-status: 0
+
+  # The my-agents mod's labels are set when a turn ends and removed when the next starts or the session ends.
+  jq -es 'all(.[]; .hooks as $h | all("UserPromptSubmit", "Stop", "SessionEnd"; [$h[.][]?.hooks[]?.command | strings | select(contains("herdr-labels.sh"))] | length == 1))' ~/.claude/settings.json ~/.codex/hooks.json:
+    exit-status: 0

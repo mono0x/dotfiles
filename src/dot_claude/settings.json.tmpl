@@ -68,6 +68,17 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": {{ printf "bash '%s/.agents/hooks/herdr-labels.sh'" .chezmoi.homeDir | toJson }},
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
@@ -75,6 +86,22 @@
             "type": "command",
             "command": "mise exec -- hk agent stop-hook --target claude-code --timeout 570",
             "timeout": 600
+          },
+          {
+            "type": "command",
+            "command": {{ printf "bash '%s/.agents/hooks/herdr-labels.sh'" .chezmoi.homeDir | toJson }},
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": {{ printf "bash '%s/.agents/hooks/herdr-labels.sh'" .chezmoi.homeDir | toJson }},
+            "timeout": 10
           }
         ]
       }
