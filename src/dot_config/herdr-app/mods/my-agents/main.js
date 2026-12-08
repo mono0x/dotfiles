@@ -64,21 +64,28 @@ const kidStatus = (k, listed) => {
   const s = k.status;
   return s === "error" ? "blocked" : s === "done" ? "idle" : s;
 };
-// What a stopped agent says, under its session: where it is and what it asks
-// of you. The agent's hook (~/.agents/hooks/herdr-labels.sh) labels its
-// terminal with a summary of its last message a few seconds after a turn
-// ends; a blocked agent's question or permission comes
-// from its status report. Hidden while it works, so a label a failed hook
-// leaves behind doesn't show.
+// What a stopped agent says, under its session: where it is, and what it
+// waits for from you (need) and about what (ask). The agent's hook
+// (~/.agents/hooks/herdr-labels.sh) labels its terminal with a summary of its
+// last message a few seconds after a turn ends; a blocked agent's question or
+// permission comes from its status report. Hidden while it works, so a label
+// a failed hook leaves behind doesn't show.
 const STOPPED = new Set(["idle", "done", "blocked"]);
+const NEEDS = { approve: "Approve", choose: "Choose", review: "Review", act: "Action" };
 function said(a, term) {
   if (!STOPPED.has(a.status)) return {};
   const labels = term?.labels ?? {};
   const situation = labels["agent.situation"] || null;
-  if (a.status !== "blocked") return { situation, ask: labels["agent.ask"] || null };
-  // Claude Code reports a question as "answer: <question> (<options>)".
-  const msg = typeof term?.report?.msg === "string" ? term.report.msg.replace(/^answer: /, "").trim() : "";
-  return { situation, ask: msg || null };
+  if (a.status !== "blocked") {
+    const need = NEEDS[labels["agent.need"]] ? labels["agent.need"] : null;
+    return { situation, need, ask: need ? labels["agent.ask"] || null : null };
+  }
+  // Claude Code reports a question as "answer: <question> (<options>)", and
+  // anything else it stops for is a permission.
+  const msg = typeof term?.report?.msg === "string" ? term.report.msg.trim() : "";
+  if (!msg) return { situation };
+  const question = msg.startsWith("answer: ");
+  return { situation, need: question ? "choose" : "approve", ask: msg.replace(/^answer: /, "").trim() || null };
 }
 
 const SORTS = [
@@ -86,6 +93,7 @@ const SORTS = [
   { id: "grouped", label: "Grouped by space", icon: "layers" },
 ];
 const sortOf = () => SORTS.find((s) => s.id === shared("agents.sort")) ?? SORTS[0];
+// Needs you holds blocked agents and stopped ones that wait for something.
 const SECTION = { 4: "Needs you", 3: "Done", 2: "Working", 1: "Idle" };
 const SECTION_STATUS = { 4: "blocked", 3: "done", 2: "working" };
 
@@ -158,8 +166,9 @@ export default class Agents extends View {
     return this.changed[a.address]?.at ?? 0;
   }
 
+  // A stopped agent that waits for you ranks with the blocked ones.
   rank(a) {
-    return RANK[a.status] ?? 0;
+    return this.says?.get(a.address)?.need ? RANK.blocked : RANK[a.status] ?? 0;
   }
 
   sortMenu(t) {
@@ -253,6 +262,8 @@ export default class Agents extends View {
     const shown = focused()?.agent;
     const now = Date.now();
     this.track(list, now);
+    const byAddress = new Map(all.map(term => [term.address, term]));
+    this.says = new Map(list.map(a => [a.address, said(a, byAddress.get(a.address))]));
     // A kept sub-agent (one with a pane) is in agents() too: where a tree shows
     // it, it gets no row of its own, unless it's pinned.
     const nested = new Set(collapsed ? [] : list.flatMap((a) => this.tree(all, a.address).map((s) => s.t.address)));
@@ -310,8 +321,6 @@ export default class Agents extends View {
     const leads = leadPanes(panes());
     const tabs = new Map(spaces().flatMap(s => s.tabs).map(tab => [tab.id, tab]));
     const sessions = new Map(list.map(a => [a.address, session(a)]));
-    const byAddress = new Map(all.map(term => [term.address, term]));
-    const says = new Map(list.map(a => [a.address, said(a, byAddress.get(a.address))]));
     // A row with a session shows it on a second line, so the first names the tab
     // alone: the shipped detail would read the agent's title, which for Claude
     // Code is the session again.
@@ -375,8 +384,9 @@ export default class Agents extends View {
       const full = byPriority || isPinned;
       const name = full ? a.space_name || label(a) : more ?? (/^\d+$/.test(label(a)) ? a.program?.name || label(a) : label(a));
       const s = sessions.get(a.address);
-      const { situation, ask } = says.get(a.address);
-      const lines = Boolean(s || situation || ask);
+      const { situation, need, ask } = this.says.get(a.address);
+      const wants = need ? [NEEDS[need], ask].filter(Boolean).join(" \u00b7 ") : null;
+      const lines = Boolean(s || situation || wants);
       // The ask stands out as a tinted chip: red when blocked, the done color otherwise.
       const tone = a.status === "blocked" ? t.blocked : t.done;
       return h_flex()
@@ -421,9 +431,9 @@ export default class Agents extends View {
           // The situation takes one line, the ask two, which names options
           // by what they do; the whole text is in the tooltip. A bar on the
           // left sets them apart from the session above, which is also gray.
-          .when(Boolean(situation || ask), el => el.child(v_flex().w_full().min_w(0).mt(2).gap(2).pl(7).border_l(2).border_color(t.input).items_start()
+          .when(Boolean(situation || wants), el => el.child(v_flex().w_full().min_w(0).mt(2).gap(2).pl(7).border_l(2).border_color(t.input).items_start()
             .when(Boolean(situation), el => el.child(div().id(`situation-${a.address}`).max_w_full().truncate().text_size(12).text_color(t.muted).tooltip(situation).child(situation)))
-            .when(Boolean(ask), el => el.child(div().id(`ask-${a.address}`).max_w_full().max_h(35).overflow_hidden().px(6).py(1).rounded(5).bg(tone + "1f").text_size(12).line_height(1.35).text_color(tone).tooltip(ask).child(ask))))));
+            .when(Boolean(wants), el => el.child(div().id(`ask-${a.address}`).max_w_full().max_h(35).overflow_hidden().px(6).py(1).rounded(5).bg(tone + "1f").text_size(12).line_height(1.35).text_color(tone).tooltip(wants).child(wants))))));
     };
 
     // Groups in list order: spaces (grouped) or priority sections. Agents of a
