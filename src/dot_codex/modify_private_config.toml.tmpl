@@ -15,7 +15,7 @@ sed '/^#:schema https:\/\/developers.openai.com\/codex\/config-schema.json$/d' |
     --argjson ghe_hosts '{{ get . "github_enterprise_hosts" | default list | toJson }}' \
     '
       .approvals_reviewer = "auto_review"
-      | .model_reasoning_effort = "medium"
+      | .model_reasoning_effort = "high"
       | .personality = "pragmatic"
       | .sandbox_workspace_write.network_access = true
       | .sandbox_workspace_write.writable_roots = [$mise_cache, $mise_library_cache, $uv, $gradle, $mise_data, $dprint]
