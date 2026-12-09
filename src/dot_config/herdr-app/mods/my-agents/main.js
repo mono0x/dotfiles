@@ -1,5 +1,5 @@
 // Modified from Herdr 0.1.20's shipped "agents" mod:
-// each row names the agent's session (see session.js) on a second line and,
+// each row shows the agent's current topic or session on a second line and,
 // while the agent is stopped, what it last said (see said()).
 //
 // Agents in grouped or priority views; parents take their most urgent sub-agent's place.
@@ -320,13 +320,13 @@ export default class Agents extends View {
     // Read the pane snapshot once: every host read copies the whole list into JS.
     const leads = leadPanes(panes());
     const tabs = new Map(spaces().flatMap(s => s.tabs).map(tab => [tab.id, tab]));
-    const sessions = new Map(list.map(a => [a.address, session(a)]));
-    // A row with a session shows it on a second line, so the first names the tab
+    const titles = new Map(list.map(a => [a.address, byAddress.get(a.address)?.labels?.["agent.topic"] || session(a)]));
+    // A row with a title shows it on a second line, so the first names the tab
     // alone: the shipped detail would read the agent's title, which for Claude
     // Code is the session again.
     const labels = new Map(list.map(a => {
       const tab = tabs.get(a.tab);
-      if (sessions.get(a.address)) return [a.address, tab?.name || a.program?.name || ""];
+      if (titles.get(a.address)) return [a.address, tab?.name || a.program?.name || ""];
       const many = tabCounts.get(a.tab) > 1;
       return [a.address, tab ? title(many ? { ...tab, named: false } : tab, many ? a : leads.get(a.tab)) : (a.title || a.program?.name || "")];
     }));
@@ -383,10 +383,10 @@ export default class Agents extends View {
       // Without a space header above (priority, pinned) the row names its space.
       const full = byPriority || isPinned;
       const name = full ? a.space_name || label(a) : more ?? (/^\d+$/.test(label(a)) ? a.program?.name || label(a) : label(a));
-      const s = sessions.get(a.address);
+      const sessionTitle = titles.get(a.address);
       const { situation, need, ask } = this.says.get(a.address);
       const wants = need ? [NEEDS[need], ask].filter(Boolean).join(" \u00b7 ") : null;
-      const lines = Boolean(s || situation || wants);
+      const lines = Boolean(sessionTitle || situation || wants);
       // The ask stands out as a tinted chip: red when blocked, the done color otherwise.
       const tone = a.status === "blocked" ? t.blocked : t.done;
       return h_flex()
@@ -427,7 +427,7 @@ export default class Agents extends View {
             .child(this.status(t, a, byPriority && !isPinned)))
           // Wraps onto a second line at most. The API has no line clamp, so a
           // longer title is cut at the height of two lines, without an ellipsis.
-          .when(Boolean(s), el => el.child(div().w_full().min_w(0).max_h(34).overflow_hidden().text_size(12.5).line_height(1.35).text_color(t.dim).child(s)))
+          .when(Boolean(sessionTitle), el => el.child(div().w_full().min_w(0).max_h(34).overflow_hidden().text_size(12.5).line_height(1.35).text_color(t.dim).child(sessionTitle)))
           // The situation takes one line, the ask two, which names options
           // by what they do; the whole text is in the tooltip. A bar on the
           // left sets them apart from the session above, which is also gray.
