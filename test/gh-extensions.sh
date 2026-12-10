@@ -38,62 +38,89 @@ exec "$@"
 MOCK
 chmod +x "$test_dir/bin/"*
 
-install='extension install github/gh-actions-lock --pin v0.4.1'
-install_infra='extension install babarot/gh-infra --pin v0.21.0'
-replace=$(printf '%s\n%s' 'extension remove gh-actions-lock' "$install")
+pinned_version() {
+  awk -v repository="$1" '
+    $1 == "install_extension" && $2 == repository && NF == 3 { print $3; found = 1 }
+    END { if (!found) exit 1 }
+  ' "$script"
+}
+
+assert_log() {
+  local expected actual
+  expected=$(printf '%s\n' "$@")
+  actual=$(cat "$TEST_LOG")
+  if [[ $actual != "$expected" ]]; then
+    printf 'Expected log:\n%s\nActual log:\n%s\n' "$expected" "$actual" >&2
+    exit 1
+  fi
+}
+
+actions_lock_version=$(pinned_version github/gh-actions-lock)
+infra_version=$(pinned_version babarot/gh-infra)
+poi_version=$(pinned_version seachicken/gh-poi)
+install="extension install github/gh-actions-lock --pin $actions_lock_version"
+install_infra="extension install babarot/gh-infra --pin $infra_version"
+install_poi="extension install seachicken/gh-poi --pin $poi_version"
 
 : >"$TEST_EXTENSIONS"
 : >"$TEST_LOG"
 unset GH_TOKEN GITHUB_TOKEN TEST_AUTHENTICATED
 output=$(sh "$script" 2>&1)
-[[ $output == 'Skipping gh extensions'* && ! -s $TEST_LOG ]]
+[[ $output == 'Skipping gh extensions'* ]] || exit 1
+assert_log
 
 GITHUB_TOKEN=gh-extensions-test-token sh "$script"
-[[ $(cat "$TEST_LOG") == "$(printf '%s\n%s' "$install" "$install_infra")" ]]
+assert_log "$install" "$install_infra" "$install_poi"
 
 : >"$TEST_LOG"
 export TEST_AUTHENTICATED=true
 sh "$script"
-[[ $(cat "$TEST_LOG") == "$(printf '%s\n%s' "$install" "$install_infra")" ]]
+assert_log "$install" "$install_infra" "$install_poi"
 
+infra=$(printf 'gh infra\tbabarot/gh-infra\t%s' "$infra_version")
+poi=$(printf 'gh poi\tseachicken/gh-poi\t%s' "$poi_version")
 printf 'gh other\towner/gh-other\tv1.0.0\n' >"$TEST_EXTENSIONS"
-printf 'gh infra\tbabarot/gh-infra\tv0.21.0\n' >>"$TEST_EXTENSIONS"
+printf '%s\n' "$infra" "$poi" >>"$TEST_EXTENSIONS"
 : >"$TEST_LOG"
 sh "$script"
-[[ $(cat "$TEST_LOG") == "$install" ]]
+assert_log "$install"
 
-for version in v0.4.1 v0.4.0 v0.5.0; do
+for version in "$actions_lock_version" v0.0.0 v999.0.0; do
   printf 'gh actions-lock\tgithub/gh-actions-lock\t%s\n' "$version" >"$TEST_EXTENSIONS"
-  printf 'gh infra\tbabarot/gh-infra\tv0.21.0\n' >>"$TEST_EXTENSIONS"
+  printf '%s\n' "$infra" "$poi" >>"$TEST_EXTENSIONS"
   : >"$TEST_LOG"
   sh "$script"
-  if [[ $version == v0.4.1 ]]; then
-    [[ ! -s $TEST_LOG ]]
+  if [[ $version == "$actions_lock_version" ]]; then
+    assert_log
   else
-    [[ $(cat "$TEST_LOG") == "$replace" ]]
+    assert_log 'extension remove gh-actions-lock' "$install"
   fi
 done
 
-printf 'gh actions-lock\tgithub/gh-actions-lock\tv0.4.1\n' >"$TEST_EXTENSIONS"
-printf 'gh infra\tbabarot/gh-infra\tv0.20.0\n' >>"$TEST_EXTENSIONS"
+printf 'gh actions-lock\tgithub/gh-actions-lock\t%s\n' "$actions_lock_version" >"$TEST_EXTENSIONS"
+printf 'gh infra\tbabarot/gh-infra\tv0.0.0\n' >>"$TEST_EXTENSIONS"
+printf '%s\n' "$poi" >>"$TEST_EXTENSIONS"
 : >"$TEST_LOG"
 sh "$script"
-[[ $(cat "$TEST_LOG") == "$(printf '%s\n%s' 'extension remove gh-infra' "$install_infra")" ]]
+assert_log 'extension remove gh-infra' "$install_infra"
 
 : >"$TEST_LOG"
 status=0
 TEST_LIST_STATUS=4 sh "$script" || status=$?
-[[ $status == 4 && ! -s $TEST_LOG ]]
+[[ $status == 4 ]] || exit 1
+assert_log
 
 : >"$TEST_LOG"
 status=0
 TEST_REMOVE_STATUS=1 sh "$script" || status=$?
-[[ $status == 1 && $(cat "$TEST_LOG") == 'extension remove gh-infra' ]]
+[[ $status == 1 ]] || exit 1
+assert_log 'extension remove gh-infra'
 
 : >"$TEST_EXTENSIONS"
 : >"$TEST_LOG"
 status=0
 TEST_INSTALL_STATUS=1 sh "$script" || status=$?
-[[ $status == 1 && $(cat "$TEST_LOG") == "$install" ]]
+[[ $status == 1 ]] || exit 1
+assert_log "$install"
 
 printf '%s\n' 'gh extension checks passed'
