@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Sheet pane header",
+  "cloned_from": {
+    "name": "sheet-pane",
+    "version": "0.1.21"
+  }
+}

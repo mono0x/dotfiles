@@ -13,6 +13,9 @@
 .config/herdr-app/mods/session-titles-agents
 .config/herdr-app/mods/session-titles-pane
 .config/herdr-app/mods/spaces-two-line
+.config/herdr-app/mods/my-agents
+.config/herdr-app/mods/my-pane
+.config/herdr-app/mods/my-spaces
 .config/jj/config.toml
 .zprofile
 .agents/hooks/herdr-labels.env

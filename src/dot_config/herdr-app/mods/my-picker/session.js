@@ -1,5 +1,5 @@
 // The session an agent is on, from the title it gives its terminal. Kept
-// beside each mod that uses it (my-agents, my-pane, my-picker), so each
+// beside each mod that uses it (my-sheet-side, my-sheet-pane, my-picker), so each
 // folder stands alone; the copies are the same.
 //
 // Each harness titles its terminal its own way (Pi, Claude Code and Codex

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Claude Code and Codex hook that summarizes the current task and the agent's
-# last response for Herdr's my-agents mod.
+# last response for Herdr's my-sheet-side mod.
 #   agent.topic      what the current conversation is about
 #   agent.situation  where the work stands
 #   agent.need       what kind of thing it waits for from the user: approve,
