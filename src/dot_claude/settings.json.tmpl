@@ -64,6 +64,11 @@
             "type": "command",
             "command": {{ printf "bash '%s/.agents/hooks/local-instructions.sh' claude" .chezmoi.homeDir | toJson }},
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": {{ printf "bash '%s/.agents/hooks/herdr-labels.sh'" .chezmoi.homeDir | toJson }},
+            "timeout": 10
           }
         ]
       }

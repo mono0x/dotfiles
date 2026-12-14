@@ -15,17 +15,22 @@ set -uo pipefail
 terminal=$HC_TERMINAL_ID
 
 input=$(cat)
-terminal_state=$(hc get "$terminal") || exit 0
 # Only an agent that reports its status from the terminal's foreground starts
 # this hook directly. A `claude -p` or `codex exec` run by an agent or a
 # script inherits HC_TERMINAL_ID but isn't the foreground; one typed at a
 # shell prompt is, but reports no status. Neither should summarize or touch
-# the labels.
-[[ $(jq -r 'select(.status != null) | .foreground.pid // empty' <<<"$terminal_state") == "$PPID" ]] || exit 0
+# the labels. Ask the TTY rather than hc: at SessionStart, hc may still list
+# the shell as the foreground.
+read -r pgid tpgid < <(ps -o pgid= -o tpgid= -p "$PPID")
+[[ -n ${pgid:-} && $pgid == "${tpgid:-}" ]] || exit 0
+terminal_state=$(hc get "$terminal") || exit 0
 event=$(jq -r '.hook_event_name // empty' <<<"$input")
 session_id=$(jq -r '.session_id // empty' <<<"$input")
 stored_session=$(jq -r '.labels["agent.session"] // empty' <<<"$terminal_state")
 reset=(agent.situation= agent.need= agent.ask=)
+# Claude Code may not have reported its status yet at SessionStart and has
+# cleared it before SessionEnd, so these events can't require one.
+# The session check keeps a foreground `claude -p` from clearing labels.
 if [[ $event == SessionEnd ]]; then
   if [[ -z $stored_session || $session_id == "$stored_session" ]]; then
     hc label "$terminal" "${reset[@]}" agent.summary.pending= agent.topic= agent.session= >/dev/null 2>&1
@@ -35,6 +40,15 @@ fi
 if [[ $session_id != "$stored_session" ]]; then
   reset+=(agent.topic= "agent.session=$session_id")
 fi
+# A new session drops what an earlier one left, in case its SessionEnd never
+# ran. A resumed session keeps its labels until the next prompt.
+if [[ $event == SessionStart ]]; then
+  if [[ $session_id != "$stored_session" ]]; then
+    hc label "$terminal" "${reset[@]}" agent.summary.pending= >/dev/null 2>&1
+  fi
+  exit 0
+fi
+[[ $(jq -r '.status != null' <<<"$terminal_state") == true ]] || exit 0
 if [[ $event == UserPromptSubmit ]]; then
   hc label "$terminal" "${reset[@]}" agent.summary.pending= >/dev/null 2>&1
   exit 0

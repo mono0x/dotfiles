@@ -41,6 +41,7 @@ def hook($event; $matcher; $hook):
   | hook("PreToolUse"; {matcher: "Bash"}; {command: "rtk hook codex"})
   | hook("SessionStart"; {}; {command: $local_instructions})
   | hook("Stop"; {}; {command: $hk_stop, timeout: 600})
+  | hook("SessionStart"; {}; {command: $herdr_labels, timeout: 10})
   | hook("UserPromptSubmit"; {}; {command: $herdr_labels, timeout: 10})
   | hook("Stop"; {}; {command: $herdr_labels, timeout: 10})
   | hook("SessionEnd"; {}; {command: $herdr_labels, timeout: 3})
