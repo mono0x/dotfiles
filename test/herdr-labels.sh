@@ -59,7 +59,13 @@ verified)
 esac
 jq -n --arg topic "$topic" '{topic: $topic, situation: "Finished", need: "none", ask: ""}' >"$2"
 MOCK
-chmod +x "$test_dir/hc" "$test_dir/codex"
+# The hook runs only when its parent leads the TTY's foreground process group,
+# and the test may run without a TTY.
+cat >"$test_dir/ps" <<'MOCK'
+#!/bin/bash
+echo '1 1'
+MOCK
+chmod +x "$test_dir/hc" "$test_dir/codex" "$test_dir/ps"
 
 event() {
   jq -n --arg event "$1" --arg session "$2" --arg response "${3:-}" --arg transcript "${4:-}" \
