@@ -74,18 +74,18 @@ login_shell = "/opt/homebrew/bin/zsh"
 [tools]
 "github:afadesigns/zshellcheck" = "1.8.0"
 "github:goss-org/goss" = "0.4.10"
-"github:jdx/jactionlint" = "2.7.0"
+"github:jdx/jactionlint" = "2.7.1"
 "github:secretlint/secretlint" = { version = "14.1.0", bin = "secretlint" }
 "pipx:yq" = "4.4.5"
 chezmoi = "2.74.2"
-dprint = "0.65.0"
+dprint = "0.66.2"
 hk = "2.15.0"
 pkl = "0.33.1"
 # With uv, pipx tools are installed with this Python instead of the runner image's interpreter.
 python = "3.15.2"
-shellcheck = "0.11.0"
-shfmt = "3.14.1"
-uv = "0.13.10"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+uv = "0.13.13"
 
 [tasks.bootstrap]
 run = [
