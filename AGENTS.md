@@ -33,7 +33,9 @@ Use the commands defined by the current project configuration:
 - Use `mise` for tools, tasks, and bootstrap operations.
 - Use `hk` for repository checks and automatic fixes.
 
-Run the checks configured in `hk.pkl` after making changes. When behavior changes, update the closest relevant validation alongside it.
+Run the checks configured in `hk.pkl` after making changes.
+
+Do not add or update tests when a change only adds or modifies configuration values. Do not add or update tests for logic changes of one to a few lines. For larger logic changes, add or update tests when they would help catch regressions.
 
 Keep goss validation focused on behavior rather than simple file placement. For each `.chezmoiexternal` entry, check only one primary file to confirm deployment.
 
