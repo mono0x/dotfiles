@@ -17,7 +17,7 @@ file:
     exists: true
     filetype: file
     contents:
-      - export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
+      - export ZDOTDIR="$HOME/.config/zsh"
   ~/.zshrc:
     exists: false
 
