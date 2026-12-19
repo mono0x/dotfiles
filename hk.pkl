@@ -59,20 +59,20 @@ steps {
     }
     batch = true
   }
-  ["jactionlint"] {
+  ["arbitre"] {
     glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml", "**/action.{yaml,yml}")
     batch = true
     diagnostic_format = "sarif"
     check = new CommandSpec {
-      command = "jactionlint --format sarif {{ files }}"
+      command = "arbitre --format sarif {{ files }}"
       effect = "read"
     }
     check_diff = new CommandSpec {
-      command = "hk util sarif-diff -- jactionlint --format sarif {{ files }}"
+      command = "hk util sarif-diff -- arbitre --format sarif {{ files }}"
       effect = "read"
     }
     fix = new CommandSpec {
-      command = "jactionlint --fix {{ files }}"
+      command = "arbitre --fix {{ files }}"
       effect = "write"
     }
   }
