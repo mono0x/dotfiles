@@ -104,9 +104,9 @@ rev = "9dd33217877d4d5d0ed982609ec50977f6f756b7"
 local = "~/.config/zsh/zshrc.defer.d"
 
 [plugins.pure]
-# renovate: datasource=github-tags currentValue=v1.28.4
+# renovate: datasource=github-tags currentValue=v1.28.5
 github = "sindresorhus/pure"
-rev = "cac55d0b531a0db72294c9bba9453dfa6374c59d"
+rev = "d88d3653f578f8223b6ab28ce23b90440af87a88"
 use = ["async.zsh", "pure.zsh"]
 apply = ["source"]
 
