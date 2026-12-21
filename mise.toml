@@ -77,15 +77,15 @@ login_shell = "/opt/homebrew/bin/zsh"
 "github:jdx/arbitre" = "3.1.0"
 "github:secretlint/secretlint" = { version = "14.1.0", bin = "secretlint" }
 "pipx:yq" = "4.4.5"
-chezmoi = "2.74.2"
-dprint = "0.66.2"
-hk = "2.15.0"
+chezmoi = "2.75.0"
+dprint = "0.67.1"
+hk = "2.16.0"
 pkl = "0.33.1"
 # With uv, pipx tools are installed with this Python instead of the runner image's interpreter.
-python = "3.15.2"
+python = "3.15.3"
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
-uv = "0.13.13"
+uv = "0.13.15"
 
 [tasks.bootstrap]
 run = [
