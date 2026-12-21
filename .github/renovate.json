@@ -47,6 +47,19 @@
         "custom.regex"
       ],
       "matchFileNames": [
+        "src/.chezmoiscripts/unix/run_after_01_gh_extensions.sh"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "gh extensions"
+    },
+    {
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchFileNames": [
         "src/.chezmoiexternal.toml.tmpl"
       ],
       "groupName": "chezmoi externals"
