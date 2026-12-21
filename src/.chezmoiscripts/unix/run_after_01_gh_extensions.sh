@@ -27,4 +27,4 @@ install_extension() (
 
 install_extension github/gh-actions-lock v0.5.1
 install_extension babarot/gh-infra v0.22.2
-install_extension seachicken/gh-poi v0.18.7
+install_extension seachicken/gh-poi v0.18.8
