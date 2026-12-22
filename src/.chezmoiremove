@@ -19,3 +19,4 @@
 .config/jj/config.toml
 .zprofile
 .agents/hooks/herdr-labels.env
+.cargo/config.toml
