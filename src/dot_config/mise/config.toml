@@ -1,12 +1,13 @@
 [tools]
 "github:k1LoW/mo" = { version = "latest", auto_update = true }
 "github:yokonao/ghtkn-touchid" = { version = "latest", auto_update = true }
-"mr-boxington" = { version = "2.0.1", postinstall = "mbx setup --yes" }
 "npm:ccstatusline" = { version = "latest", auto_update = true }
 claude = { version = "latest", auto_update = true }
 codex = { version = "latest", auto_update = true }
-node = "26.15.0" # for npm
-pnpm = "12"
+mr-boxington = { version = "latest", postinstall = "mbx setup --yes" }
+node = { version = "26", auto_update = true }
+pnpm = { version = "12", auto_update = true }
+rust = { version = "latest", mr_boxington = true }
 uv = { version = "latest", auto_update = true }
 
 [settings]
