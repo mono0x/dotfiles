@@ -5,7 +5,8 @@ hook=${1:-$(dirname -- "$0")/../src/dot_agents/hooks/herdr-labels.sh}
 test_dir=$(mktemp -d)
 trap 'rm -rf -- "$test_dir"' EXIT
 export HC_TERMINAL_ID=t-test TEST_TERMINAL="$test_dir/terminal.json"
-export PATH="$test_dir:$PATH"
+# Repeated jq calls through mise shims can exceed goss's 10-second timeout.
+export PATH="$test_dir:/opt/homebrew/bin:$PATH"
 jq -n --argjson pid "$$" '{title: "Checkout | shop", foreground: {pid: $pid}, status: {state: "done"}, labels: {}}' >"$TEST_TERMINAL"
 
 cat >"$test_dir/hc" <<'MOCK'
