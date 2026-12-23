@@ -27,6 +27,11 @@ apply = ["defer"]
 [templates]
 defer = "{% for file in files %}zsh-defer source \"{{ file }}\"\n{% endfor %}"
 
+# Pure probes SSH with who -m when SSH variables are missing. Hide external
+# commands during setup to skip that fork and rely on SSH_CONNECTION or
+# PROMPT_PURE_SSH_CONNECTION for remote prompts.
+pure = "{% for file in files %}PATH=/var/empty source \"{{ file }}\"\n{% endfor %}"
+
 [plugins.zsh-defer]
 # renovate: datasource=github-digest currentValue=master
 github = "romkatv/zsh-defer"
@@ -108,7 +113,7 @@ local = "~/.config/zsh/zshrc.defer.d"
 github = "sindresorhus/pure"
 rev = "d88d3653f578f8223b6ab28ce23b90440af87a88"
 use = ["async.zsh", "pure.zsh"]
-apply = ["source"]
+apply = ["pure"]
 
 [plugins.zshrc]
 local = "~/.config/zsh/zshrc.d"
