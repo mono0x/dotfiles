@@ -112,5 +112,9 @@ run = "hyperfine -w 5 -r 50 'zsh -i -c exit'"
 run = "zsh -i -c exit"
 env.ZPROF = "1"
 
+[tasks.test]
+run = "chronic goss validate --format documentation"
+env.GOSS_USE_ALPHA = "1"
+
 [shell_alias]
 cz = "chezmoi"
