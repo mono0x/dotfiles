@@ -25,7 +25,9 @@ apply = ["defer"]
 #   rev = "<commit hash>"
 
 [templates]
-defer = "{% for file in files %}zsh-defer source \"{{ file }}\"\n{% endfor %}"
+# -m skips precmd after each file. Rebinding autosuggestion widgets for
+# every plugin is expensive, so run the hooks once after the group loads.
+defer = "{% for file in files %}zsh-defer -m source \"{{ file }}\"\n{% endfor %}"
 
 # Pure probes SSH with who -m when SSH variables are missing. Hide external
 # commands during setup to skip that fork and rely on SSH_CONNECTION or
@@ -73,7 +75,7 @@ github = "zsh-users/zsh-completions"
 rev = "989b23277ab33e8d5e82df6aed936e846db9d8b8"
 
 [plugins.compinit]
-inline = "autoload -Uz compinit && zsh-defer compinit"
+inline = "autoload -Uz compinit && zsh-defer -m compinit"
 
 [plugins.fast-syntax-highlighting]
 # renovate: datasource=github-tags currentValue=v1.56
@@ -107,6 +109,9 @@ rev = "9dd33217877d4d5d0ed982609ec50977f6f756b7"
 
 [plugins.zshrc-defer]
 local = "~/.config/zsh/zshrc.defer.d"
+
+[plugins.deferred-precmd]
+inline = "zsh-defer :"
 
 [plugins.pure]
 # renovate: datasource=github-tags currentValue=v1.28.5
