@@ -311,7 +311,7 @@
           },
           "window_drag": true,
           "content": {
-            "mod": "sheet-tabs"
+            "mod": "my-sheet-tabs"
           }
         },
         {
@@ -391,7 +391,7 @@
                           "id": "files",
                           "type": "block",
                           "content": {
-                            "mod": "files",
+                            "mod": "code-files",
                             "props": {
                               "bare": true
                             }
