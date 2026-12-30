@@ -11,10 +11,6 @@
 Library/*
 {{ end -}}
 
-{{ if eq (env "GITHUB_ACTIONS") "true" -}}
-.chezmoiscripts/darwin/git_signing_key.sh
-{{ end -}}
-
 # Written by `herdr-app check` when it runs on a mod in the source directory.
 .config/herdr-app/mods/*/gpui-kit.d.ts
 .config/herdr-app/mods/*/jsconfig.json

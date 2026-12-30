@@ -56,14 +56,20 @@ ghtkn auth
 
 ### 4. Set up commit signing
 
-Git signs commits and tags with an SSH key stored in the Secure Enclave, so signing needs no Touch ID prompt.
+Install and open [Secretive](https://github.com/maxgoedjen/secretive). Create a new **ECDSA P-384** Secure Enclave key named `git-sign`. To sign without a Touch ID prompt, choose a protection level that does not require authentication.
 
-During `./mise bootstrap` and `chezmoi apply`, a macOS script sets up the key files if they are missing. It reuses the existing `git-sign` Secure Enclave identity or creates a non-exportable P-256 key that requires no user presence. `expect` answers the PIN prompt with an empty response automatically. If both key files already exist, the script does nothing. Key setup is skipped in GitHub Actions.
+The legacy CryptoTokenKit P-256 key can also appear in Secretive as `git-sign`. To distinguish the two, chezmoi looks for a public key of type `ecdsa-sha2-nistp384` whose comment matches `git-sign@secretive.*`. On macOS, it sets `user.signingkey` to the path of that public key when exactly one key matches.
 
-When the script places key files in `~/.ssh`, it prints the public key path and GitHub registration instructions. Copy the public key:
+After setting up the key, apply the Git and zsh configuration and start a new zsh session.
 
 ```sh
-pbcopy < ~/.ssh/id_ecdsa_sk_rk_git-sign.pub
+chezmoi apply ~/.config/git ~/.config/zsh/.zshenv
+```
+
+Git uses Secretive's SSH agent through `SSH_AUTH_SOCK` to sign commits and tags. Copy the configured public key:
+
+```sh
+pbcopy < "$(git config --path --get user.signingkey)"
 ```
 
 Add it to GitHub as a **signing key** in [SSH and GPG keys](https://github.com/settings/ssh/new).

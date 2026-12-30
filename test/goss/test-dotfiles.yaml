@@ -37,9 +37,6 @@ file:
       - '"registry.npmjs.org" = "allow"'
 
 command:
-  test -x "$(git config --path --get gpg.ssh.program)":
-    exit-status: 0
-
   ssh -G example.com:
     exit-status: 0
     stdout:
