@@ -56,9 +56,11 @@ ghtkn auth
 
 ### 4. Set up commit signing
 
-Install and open [Secretive](https://github.com/maxgoedjen/secretive). Create a Secure Enclave key named `git-sign`. To sign without a Touch ID prompt, turn off **Require Authentication** when creating the key.
+Install and open [Secretive](https://github.com/maxgoedjen/secretive). Create a new **ECDSA P-384** Secure Enclave key named `git-sign-secretive`. To sign without a Touch ID prompt, choose a protection level that does not require authentication.
 
-On macOS, chezmoi sets `user.signingkey` to the path of the Secretive public key whose comment matches `git-sign@secretive.*`. The match must be unique. After setting up the key, apply the Git and zsh configuration and start a new zsh session.
+The legacy CryptoTokenKit `git-sign` key can also appear in Secretive as `git-sign`. The new name lets chezmoi distinguish the new key from the existing identity.
+
+On macOS, chezmoi sets `user.signingkey` to the path of the Secretive public key whose comment matches `git-sign-secretive@secretive.*`. The match must be unique. After setting up the key, apply the Git and zsh configuration and start a new zsh session.
 
 ```sh
 chezmoi apply ~/.config/git ~/.config/zsh/.zshenv
