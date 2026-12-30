@@ -9,6 +9,7 @@
 .claude/skills/impl
 .claude/skills/impl-finish
 .codex/herdr-agent-state.sh
+.config/git/ssh-sign
 .config/herdr/config.toml
 .config/herdr-app/mods/session-titles-agents
 .config/herdr-app/mods/session-titles-pane

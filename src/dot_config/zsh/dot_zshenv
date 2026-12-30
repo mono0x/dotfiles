@@ -5,6 +5,10 @@ export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_STATE_HOME="$HOME/.local/state"
 export XDG_CACHE_HOME="$HOME/.cache"
 
+if [[ $OSTYPE == darwin* ]]; then
+  export SSH_AUTH_SOCK="$HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh"
+fi
+
 # https://zenn.dev/enchan1207/articles/7b9d7d397b7d0d
 # Skip /etc/zprofile so it does not re-run path_helper and clobber PATH order.
 if [[ -x /usr/libexec/path_helper ]]; then
