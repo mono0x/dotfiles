@@ -65,7 +65,7 @@ printf '%s\n' "$schema" >"$schemafile"
 
 if ! printf '%s' "$prompt" | codex exec \
   --model gpt-6-luna \
-  --config service_tier=fast \
+  --service-tier fast \
   --sandbox read-only \
   --ephemeral \
   --output-schema "$schemafile" \
