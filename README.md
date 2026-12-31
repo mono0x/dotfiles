@@ -58,7 +58,7 @@ ghtkn auth
 
 Install and open [Secretive](https://github.com/maxgoedjen/secretive). Create a new **ECDSA P-384** Secure Enclave key named `git-sign`. To sign without a Touch ID prompt, choose a protection level that does not require authentication.
 
-The legacy CryptoTokenKit P-256 key can also appear in Secretive as `git-sign`. To distinguish the two, chezmoi looks for a public key of type `ecdsa-sha2-nistp384` whose comment matches `git-sign@secretive.*`. On macOS, it sets `user.signingkey` to the path of that public key when exactly one key matches.
+On macOS, chezmoi looks for a public key of type `ecdsa-sha2-nistp384` whose comment matches `git-sign@secretive.*`. When exactly one key matches, chezmoi sets `user.signingkey` to its path.
 
 After setting up the key, apply the Git and zsh configuration and start a new zsh session.
 
