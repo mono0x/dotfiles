@@ -4,6 +4,7 @@
 .agents/skills/herdr
 .agents/skills/impl
 .agents/skills/impl-finish
+.agents/skills/review-pr
 .claude/hooks/herdr-agent-state.sh
 .claude/skills/herdr
 .claude/skills/impl
